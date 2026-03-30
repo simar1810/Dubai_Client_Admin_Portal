@@ -65,11 +65,11 @@ apiClient.interceptors.response.use(
         const { refreshToken } = useAuthStore.getState();
         if (!refreshToken) throw new Error("No refresh token");
 
-        const { data } = await axios.post(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/v1/auth/refresh`,
-          { refreshToken }
-        );
-
+        const base =
+          apiClient.defaults.baseURL ?? process.env.NEXT_PUBLIC_API_URL ?? "";
+        const refreshUrl = `${String(base).replace(/\/$/, "")}/api/v1/auth/refresh`;
+        const { data } = await axios.post(refreshUrl, { refreshToken });
+        // const { data } = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/auth/refresh`, { refreshToken });
         const newAccess = data.data.accessToken;
         const newRefresh = data.data.refreshToken;
         useAuthStore.getState().setTokens(newAccess, newRefresh);

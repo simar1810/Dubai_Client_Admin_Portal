@@ -1,5 +1,6 @@
 import axios, {
   AxiosError,
+  isAxiosError,
   type InternalAxiosRequestConfig,
 } from "axios";
 import { useAuthStore } from "@/stores/auth-store";
@@ -101,6 +102,24 @@ export async function api<T>(
     throw new Error(envelope.message || "API Error");
   }
   return envelope.data;
+}
+
+/** Prefer server `message` from JSON body; fall back to Error.message or a generic string. */
+export function getApiErrorMessage(error: unknown): string {
+  if (isAxiosError(error)) {
+    const data = error.response?.data;
+    if (
+      data &&
+      typeof data === "object" &&
+      "message" in data &&
+      typeof (data as ApiResponse).message === "string" &&
+      (data as ApiResponse).message
+    ) {
+      return (data as ApiResponse).message;
+    }
+  }
+  if (error instanceof Error && error.message) return error.message;
+  return "Something went wrong";
 }
 
 export default apiClient;

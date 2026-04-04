@@ -16,7 +16,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal, Pencil, Trash2, Eye, EyeOff } from "lucide-react";
-import { formatCurrency } from "@/lib/utils";
+import { useFormatCurrency } from "@/hooks/use-format-currency";
+import { formatDisplayLabel } from "@/lib/utils";
 import type { Recipe } from "@/types/models";
 
 interface RecipeCardProps {
@@ -32,16 +33,18 @@ export function RecipeCard({
   onDelete,
   onToggleStatus,
 }: RecipeCardProps) {
+  const { formatMoney } = useFormatCurrency();
+
   return (
     <Card className="flex flex-col">
-      <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-2">
-        <div className="space-y-1">
-          <CardTitle className="text-base line-clamp-1">
+      <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0 pb-3">
+        <div className="min-w-0 space-y-2">
+          <CardTitle className="text-base leading-snug line-clamp-2">
             {recipe.title}
           </CardTitle>
           {recipe.category && (
             <Badge variant="outline" className="text-xs">
-              {recipe.category}
+              {formatDisplayLabel(recipe.category, "")}
             </Badge>
           )}
         </div>
@@ -77,44 +80,52 @@ export function RecipeCard({
           </DropdownMenuContent>
         </DropdownMenu>
       </CardHeader>
-      <CardContent className="flex-1">
-        <div className="grid grid-cols-2 gap-2 text-sm">
+      <CardContent className="flex-1 pb-2">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-3">
           {recipe.nutrition?.calories != null && (
-            <div>
-              <span className="text-muted-foreground">Calories:</span>{" "}
-              {recipe.nutrition.calories}
+            <div className="space-y-0.5">
+              <p className="text-xs text-muted-foreground">Calories</p>
+              <p className="text-sm font-medium tabular-nums">
+                {recipe.nutrition.calories}
+              </p>
             </div>
           )}
           {recipe.nutrition?.protein != null && (
-            <div>
-              <span className="text-muted-foreground">Protein:</span>{" "}
-              {recipe.nutrition.protein}g
+            <div className="space-y-0.5">
+              <p className="text-xs text-muted-foreground">Protein</p>
+              <p className="text-sm font-medium tabular-nums">
+                {recipe.nutrition.protein}g
+              </p>
             </div>
           )}
           {recipe.cost != null && (
-            <div>
-              <span className="text-muted-foreground">Cost:</span>{" "}
-              {formatCurrency(recipe.cost)}
+            <div className="space-y-0.5">
+              <p className="text-xs text-muted-foreground">Cost</p>
+              <p className="text-sm font-medium tabular-nums">
+                {formatMoney(recipe.cost)}
+              </p>
             </div>
           )}
           {recipe.prepTime != null && (
-            <div>
-              <span className="text-muted-foreground">Prep:</span>{" "}
-              {recipe.prepTime}m
+            <div className="space-y-0.5">
+              <p className="text-xs text-muted-foreground">Prep</p>
+              <p className="text-sm font-medium tabular-nums">
+                {recipe.prepTime}m
+              </p>
             </div>
           )}
         </div>
       </CardContent>
-      <CardFooter className="pt-0">
-        <div className="flex items-center gap-2">
+      <CardFooter className="border-border/50 bg-muted/25 px-4 py-3.5">
+        <div className="flex flex-wrap items-center gap-2">
           <Badge
             variant={recipe.status === "published" ? "default" : "secondary"}
           >
-            {recipe.status}
+            {formatDisplayLabel(recipe.status, "")}
           </Badge>
           {recipe.tags?.slice(0, 2).map((tag) => (
             <Badge key={tag} variant="outline" className="text-xs">
-              {tag}
+              {formatDisplayLabel(tag, "")}
             </Badge>
           ))}
         </div>

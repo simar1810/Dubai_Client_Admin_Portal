@@ -7,6 +7,7 @@ import { ArrowLeft } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { PlanBuilder } from "@/components/meal-plans/plan-builder";
 import { useAddPlan } from "@/hooks/queries/use-meal-plans";
+import { getApiErrorMessage } from "@/lib/api-client";
 import type { MealPlanInput } from "@/lib/validations/meal-plan";
 
 export default function NewMealPlanPage() {
@@ -19,9 +20,7 @@ export default function NewMealPlanPage() {
       toast.success("Meal plan created successfully");
       router.push("/meal-plans");
     } catch (err: unknown) {
-      toast.error(
-        err instanceof Error ? err.message : "Failed to create meal plan"
-      );
+      toast.error(getApiErrorMessage(err));
     }
   }
 

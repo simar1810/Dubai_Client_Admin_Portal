@@ -3,8 +3,12 @@ export interface Tenant {
   _id: string;
   name: string;
   brand?: string;
-  app: string;
+  /** ISO 4217 alphabetic code (e.g. USD, INR) */
+  currency?: string;
+  app?: string;
+  appPackageName?: string;
   featuresList?: TenantFeature[];
+  featureList?: TenantFeature[];
   whatsappConfig?: Record<string, unknown>;
   emailConfig?: Record<string, unknown>;
   stripeConfig?: Record<string, unknown>;
@@ -21,6 +25,8 @@ export interface TenantFeature {
 export interface TenantSettings {
   name: string;
   brand?: string;
+  /** ISO 4217 alphabetic code when returned by admin settings API */
+  currency?: string;
   status: string;
   whatsappConfig?: Record<string, unknown>;
   emailConfig?: Record<string, unknown>;

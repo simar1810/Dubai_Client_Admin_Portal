@@ -23,6 +23,8 @@ export const GOAL_TYPES = [
   "muscle_gain",
   "maintenance",
   "general",
+  "fatloss",
+  "recomposition",
 ] as const;
 
 export const DIET_TYPES = [
@@ -31,6 +33,8 @@ export const DIET_TYPES = [
   "keto",
   "balanced",
   "custom",
+  "high_protein",
+  "clean",
 ] as const;
 
 export const COMMON_ALLERGENS = [

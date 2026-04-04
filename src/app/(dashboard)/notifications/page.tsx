@@ -36,7 +36,7 @@ import {
   sendNotificationSchema,
   type SendNotificationInput,
 } from "@/lib/validations/notification";
-import { formatDateTime } from "@/lib/utils";
+import { formatDateTime, formatDisplayLabel } from "@/lib/utils";
 import type { NotificationTemplate, NotificationLog } from "@/types/models";
 
 const statusColors: Record<string, "default" | "secondary" | "destructive"> = {
@@ -74,7 +74,7 @@ export default function NotificationsPage() {
     {
       header: "Channel",
       cell: (row) => (
-        <Badge variant="outline">{row.channel}</Badge>
+        <Badge variant="outline">{formatDisplayLabel(row.channel, "")}</Badge>
       ),
     },
     { header: "Template ID", cell: (row) => row.templateId || "-" },
@@ -95,13 +95,16 @@ export default function NotificationsPage() {
 
   const logColumns: Column<NotificationLog>[] = [
     { header: "User ID", cell: (row) => row.userId.slice(-8) },
-    { header: "Channel", accessorKey: "channel" },
+    {
+      header: "Channel",
+      cell: (row) => formatDisplayLabel(row.channel, ""),
+    },
     { header: "Template", accessorKey: "templateRef" },
     {
       header: "Status",
       cell: (row) => (
         <Badge variant={statusColors[row.status]}>
-          {row.status}
+          {formatDisplayLabel(row.status, "")}
         </Badge>
       ),
     },

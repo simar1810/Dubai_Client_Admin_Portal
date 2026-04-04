@@ -7,6 +7,7 @@ import { ArrowLeft } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { RecipeForm } from "@/components/recipes/recipe-form";
 import { useAddRecipe } from "@/hooks/queries/use-recipes";
+import { getApiErrorMessage } from "@/lib/api-client";
 import type { RecipeInput } from "@/lib/validations/recipe";
 
 export default function NewRecipePage() {
@@ -19,7 +20,7 @@ export default function NewRecipePage() {
       toast.success("Recipe created successfully");
       router.push("/recipes");
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to create recipe");
+      toast.error(getApiErrorMessage(err));
     }
   }
 

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+/** Number inputs submit strings; `RecipeForm` uses `setValueAs` so values reach Zod as `number | undefined`. */
 export const recipeSchema = z.object({
   title: z.string().min(1, "Title is required"),
   category: z.string().optional(),

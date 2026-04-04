@@ -25,10 +25,12 @@ import {
   useDeleteRecipe,
   useUpdateRecipe,
 } from "@/hooks/queries/use-recipes";
-import { formatCurrency } from "@/lib/utils";
+import { useFormatCurrency } from "@/hooks/use-format-currency";
+import { formatDisplayLabel } from "@/lib/utils";
 import type { Recipe } from "@/types/models";
 
 export default function RecipesPage() {
+  const { formatMoney } = useFormatCurrency();
   const router = useRouter();
   const [view, setView] = useState<"grid" | "table">("grid");
   const [search, setSearch] = useState("");
@@ -76,7 +78,11 @@ export default function RecipesPage() {
       header: "Title",
       cell: (row) => <span className="font-medium">{row.title}</span>,
     },
-    { header: "Category", accessorKey: "category" },
+    {
+      header: "Category",
+      cell: (row) =>
+        row.category ? formatDisplayLabel(row.category, "") : "—",
+    },
     {
       header: "Calories",
       cell: (row) => row.nutrition?.calories ?? "-",
@@ -87,13 +93,13 @@ export default function RecipesPage() {
     },
     {
       header: "Cost",
-      cell: (row) => (row.cost != null ? formatCurrency(row.cost) : "-"),
+      cell: (row) => (row.cost != null ? formatMoney(row.cost) : "-"),
     },
     {
       header: "Status",
       cell: (row) => (
         <Badge variant={row.status === "published" ? "default" : "secondary"}>
-          {row.status}
+          {formatDisplayLabel(row.status, "")}
         </Badge>
       ),
     },
@@ -103,7 +109,7 @@ export default function RecipesPage() {
         <div className="flex gap-1">
           {row.tags?.slice(0, 2).map((t) => (
             <Badge key={t} variant="outline" className="text-xs">
-              {t}
+              {formatDisplayLabel(t, "")}
             </Badge>
           ))}
         </div>
@@ -142,7 +148,7 @@ export default function RecipesPage() {
         }
       />
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-4">
         <div className="w-64">
           <SearchInput
             value={search}
@@ -179,7 +185,7 @@ export default function RecipesPage() {
           }}
         />
       ) : view === "grid" ? (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {filtered.map((recipe) => (
             <RecipeCard
               key={recipe._id}

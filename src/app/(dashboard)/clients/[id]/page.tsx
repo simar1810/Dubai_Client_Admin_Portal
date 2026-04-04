@@ -18,7 +18,12 @@ import { Separator } from "@/components/ui/separator";
 import { ArrowLeft, Shield, ShieldOff, Trash2 } from "lucide-react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { useClients, useUpdateClient, useDeleteClient } from "@/hooks/queries/use-clients";
-import { getInitials, formatDate, formatPhone } from "@/lib/utils";
+import {
+  getInitials,
+  formatDate,
+  formatDisplayLabel,
+  formatPhone,
+} from "@/lib/utils";
 import type { User, Role } from "@/types/models";
 
 export default function ClientDetailPage({
@@ -71,14 +76,28 @@ export default function ClientDetailPage({
     { label: "Name", value: client.name || "-" },
     { label: "Email", value: client.email || "-" },
     { label: "Phone", value: formatPhone(client.countryCode, client.phone) },
-    { label: "Gender", value: client.gender || "-" },
+    {
+      label: "Gender",
+      value: client.gender ? formatDisplayLabel(client.gender) : "-",
+    },
     { label: "Date of Birth", value: client.dob ? formatDate(client.dob) : "-" },
     { label: "Height (cm)", value: client.heightCm?.toString() || "-" },
     { label: "Weight (kg)", value: client.weightKg?.toString() || "-" },
     { label: "Target Weight (kg)", value: client.targetWeightKg?.toString() || "-" },
-    { label: "Goal", value: client.goal || "-" },
-    { label: "Activity Level", value: client.activityLevel || "-" },
-    { label: "Diet Preference", value: client.dietPreference || "-" },
+    {
+      label: "Goal",
+      value: client.goal ? formatDisplayLabel(client.goal) : "-",
+    },
+    {
+      label: "Activity Level",
+      value: client.activityLevel ? formatDisplayLabel(client.activityLevel) : "-",
+    },
+    {
+      label: "Diet Preference",
+      value: client.dietPreference
+        ? formatDisplayLabel(client.dietPreference)
+        : "-",
+    },
   ];
 
   return (
@@ -103,10 +122,10 @@ export default function ClientDetailPage({
             </p>
             <div className="flex gap-2 mt-1">
               <Badge variant={client.type === "staff" ? "default" : "secondary"}>
-                {client.type}
+                {formatDisplayLabel(client.type, "")}
               </Badge>
               <Badge variant={client.status === "active" ? "default" : "destructive"}>
-                {client.status}
+                {formatDisplayLabel(client.status, "")}
               </Badge>
             </div>
           </div>

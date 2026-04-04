@@ -8,6 +8,7 @@ import { ArrowLeft } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { PlanBuilder } from "@/components/meal-plans/plan-builder";
 import { useMealPlan, useUpdatePlan } from "@/hooks/queries/use-meal-plans";
+import { getApiErrorMessage } from "@/lib/api-client";
 import type { MealPlanInput } from "@/lib/validations/meal-plan";
 
 export default function EditMealPlanPage({
@@ -26,9 +27,7 @@ export default function EditMealPlanPage({
       toast.success("Meal plan updated successfully");
       router.push("/meal-plans");
     } catch (err: unknown) {
-      toast.error(
-        err instanceof Error ? err.message : "Failed to update meal plan"
-      );
+      toast.error(getApiErrorMessage(err));
     }
   }
 

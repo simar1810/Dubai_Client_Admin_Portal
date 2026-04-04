@@ -11,6 +11,7 @@ import { DataTable, type Column } from "@/components/shared/data-table";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { useMealPlans, useDeletePlan } from "@/hooks/queries/use-meal-plans";
+import { formatDisplayLabel } from "@/lib/utils";
 import type { MealPlanTemplate } from "@/types/models";
 
 export default function MealPlansPage() {
@@ -35,8 +36,16 @@ export default function MealPlansPage() {
       header: "Title",
       cell: (row) => <span className="font-medium">{row.title}</span>,
     },
-    { header: "Goal Type", cell: (row) => row.goalType || "-" },
-    { header: "Diet Type", cell: (row) => row.dietType || "-" },
+    {
+      header: "Goal Type",
+      cell: (row) =>
+        row.goalType ? formatDisplayLabel(row.goalType, "") : "—",
+    },
+    {
+      header: "Diet Type",
+      cell: (row) =>
+        row.dietType ? formatDisplayLabel(row.dietType, "") : "—",
+    },
     {
       header: "Days",
       cell: (row) => row.structure?.days?.length ?? 0,

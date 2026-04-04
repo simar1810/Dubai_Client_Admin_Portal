@@ -18,7 +18,7 @@ import { SearchInput } from "@/components/shared/search-input";
 import { EmptyState } from "@/components/shared/empty-state";
 import { AddClientDialog } from "@/components/clients/add-client-dialog";
 import { useClients } from "@/hooks/queries/use-clients";
-import { formatDate, formatPhone } from "@/lib/utils";
+import { formatDate, formatDisplayLabel, formatPhone } from "@/lib/utils";
 import type { User, Role } from "@/types/models";
 
 export default function ClientsPage() {
@@ -67,7 +67,7 @@ export default function ClientsPage() {
       header: "Type",
       cell: (row) => (
         <Badge variant={row.type === "staff" ? "default" : "secondary"}>
-          {row.type}
+          {formatDisplayLabel(row.type, "")}
         </Badge>
       ),
     },
@@ -77,7 +77,7 @@ export default function ClientsPage() {
         <Badge
           variant={row.status === "active" ? "default" : "destructive"}
         >
-          {row.status}
+          {formatDisplayLabel(row.status, "")}
         </Badge>
       ),
     },

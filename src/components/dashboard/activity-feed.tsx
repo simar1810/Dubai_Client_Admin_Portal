@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { FileText, Bell, ArrowRight } from "lucide-react";
-import { formatRelative } from "@/lib/utils";
+import { formatDisplayLabel, formatRelative } from "@/lib/utils";
 import { useLogs } from "@/hooks/queries/use-logs";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -23,7 +23,7 @@ export function ActivityFeed() {
     ...(data?.approvalLogs?.map((log) => ({
       id: log._id,
       type: "approval" as const,
-      description: `${log.action} on ${log.entityType} ${log.entityId}`,
+      description: `${formatDisplayLabel(log.action, "")} on ${formatDisplayLabel(log.entityType, "")} ${log.entityId}`,
       date: log.at || log.createdAt,
       by:
         typeof log.by === "object" && log.by !== null
@@ -33,7 +33,7 @@ export function ActivityFeed() {
     ...(data?.notificationLogs?.map((log) => ({
       id: log._id,
       type: "notification" as const,
-      description: `${log.channel} notification (${log.status})`,
+      description: `${formatDisplayLabel(log.channel, "")} notification (${formatDisplayLabel(log.status, "")})`,
       date: log.createdAt,
       by: log.templateRef,
     })) ?? []),

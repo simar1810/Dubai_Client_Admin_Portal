@@ -45,13 +45,13 @@ const navGroups = [
       { title: "Subscriptions", href: "/subscriptions", icon: CreditCard },
     ],
   },
-  {
-    label: "Fitness",
-    items: [
-      { title: "Workouts", href: "/workouts", icon: Dumbbell },
-      { title: "Exercises", href: "/exercises", icon: Activity },
-    ],
-  },
+  // {
+  //   label: "Fitness",
+  //   items: [
+  //     { title: "Workouts", href: "/workouts", icon: Dumbbell },
+  //     { title: "Exercises", href: "/exercises", icon: Activity },
+  //   ],
+  // },
   {
     label: "Operations",
     items: [
@@ -63,7 +63,6 @@ const navGroups = [
   {
     label: "Configuration",
     items: [
-      { title: "Settings", href: "/settings", icon: Settings },
       { title: "Roles", href: "/settings/roles", icon: Shield },
     ],
   },

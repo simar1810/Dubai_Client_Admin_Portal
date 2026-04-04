@@ -4,6 +4,28 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import apiClient, { api } from "@/lib/api-client";
 import type { Recipe } from "@/types/models";
 
+/** Backend `GET /api/v1/menu/list?type=recipes` returns `data: { recipes, templates }`; older clients may use `list` or a bare array. */
+type MenuListRecipesPayload =
+  | Recipe[]
+  | { list: Recipe[] }
+  | { recipes: Recipe[]; templates?: unknown[] };
+
+function recipesFromMenuListData(data: unknown): Recipe[] {
+  if (Array.isArray(data)) {
+    return data as Recipe[];
+  }
+  if (data && typeof data === "object") {
+    const o = data as { list?: unknown; recipes?: unknown };
+    if (Array.isArray(o.list)) {
+      return o.list as Recipe[];
+    }
+    if (Array.isArray(o.recipes)) {
+      return o.recipes as Recipe[];
+    }
+  }
+  return [];
+}
+
 export const recipeKeys = {
   all: ["recipes"] as const,
   lists: () => [...recipeKeys.all, "list"] as const,
@@ -22,17 +44,12 @@ export function useRecipes(filters: {
   return useQuery({
     queryKey: recipeKeys.list(filters),
     queryFn: () =>
-      api<Recipe[] | { list: Recipe[] }>(
+      api<MenuListRecipesPayload>(
         apiClient.get("/api/v1/menu/list", {
           params: { type: "recipes", ...filters },
         })
       ),
-    select: (data): Recipe[] =>
-      Array.isArray(data)
-        ? data
-        : Array.isArray((data as { list?: Recipe[] })?.list)
-          ? (data as { list: Recipe[] }).list
-          : [],
+    select: (data): Recipe[] => recipesFromMenuListData(data),
   });
 }
 
@@ -40,11 +57,14 @@ export function useRecipe(id: string) {
   return useQuery({
     queryKey: recipeKeys.detail(id),
     queryFn: () =>
-      api<Recipe[]>(
+      api<MenuListRecipesPayload>(
         apiClient.get("/api/v1/menu/list", {
           params: { type: "recipes" },
         })
-      ).then((recipes) => recipes.find((r) => r._id === id) ?? null),
+      ).then((data) => {
+        const list = recipesFromMenuListData(data);
+        return list.find((r) => r._id === id) ?? null;
+      }),
     enabled: !!id,
   });
 }

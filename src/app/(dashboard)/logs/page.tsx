@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { DataTable, type Column } from "@/components/shared/data-table";
 import { EmptyState } from "@/components/shared/empty-state";
 import { useLogs } from "@/hooks/queries/use-logs";
-import { formatDateTime } from "@/lib/utils";
+import { formatDateTime, formatDisplayLabel } from "@/lib/utils";
 import type { ApprovalLog, NotificationLog, User } from "@/types/models";
 
 export default function LogsPage() {
@@ -19,7 +19,7 @@ export default function LogsPage() {
     {
       header: "Type",
       cell: (row) => (
-        <Badge variant="outline">{row.entityType}</Badge>
+        <Badge variant="outline">{formatDisplayLabel(row.entityType, "")}</Badge>
       ),
     },
     {
@@ -28,7 +28,10 @@ export default function LogsPage() {
         <code className="text-xs">{row.entityId.slice(-8)}</code>
       ),
     },
-    { header: "Action", accessorKey: "action" },
+    {
+      header: "Action",
+      cell: (row) => formatDisplayLabel(row.action, ""),
+    },
     {
       header: "By",
       cell: (row) => {
@@ -55,7 +58,10 @@ export default function LogsPage() {
       header: "User ID",
       cell: (row) => <code className="text-xs">{row.userId.slice(-8)}</code>,
     },
-    { header: "Channel", accessorKey: "channel" },
+    {
+      header: "Channel",
+      cell: (row) => formatDisplayLabel(row.channel, ""),
+    },
     { header: "Template", accessorKey: "templateRef" },
     {
       header: "Status",
@@ -66,7 +72,9 @@ export default function LogsPage() {
             : row.status === "failed"
               ? "destructive"
               : "secondary";
-        return <Badge variant={variant}>{row.status}</Badge>;
+        return (
+          <Badge variant={variant}>{formatDisplayLabel(row.status, "")}</Badge>
+        );
       },
     },
     {

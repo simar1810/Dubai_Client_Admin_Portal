@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm, useFieldArray, type FieldErrors } from "react-hook-form";
+import { toast } from "sonner";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,7 +25,38 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Loader2, Plus, X } from "lucide-react";
 import { recipeSchema, type RecipeInput } from "@/lib/validations/recipe";
 import { COMMON_ALLERGENS } from "@/lib/constants";
+import { useFormatCurrency } from "@/hooks/use-format-currency";
+import { formatDisplayLabel } from "@/lib/utils";
 import type { Recipe } from "@/types/models";
+
+/** Map HTML number input strings to finite numbers or undefined for Zod `z.number().optional()`. */
+const optionalNumberField = {
+  setValueAs: (v: unknown) => {
+    if (v === "" || v === null || v === undefined) return undefined;
+    const n = typeof v === "number" ? v : Number(v);
+    return Number.isFinite(n) ? n : undefined;
+  },
+};
+
+function firstFieldError(errors: FieldErrors<RecipeInput>): string | undefined {
+  for (const err of Object.values(errors)) {
+    if (!err) continue;
+    if (
+      typeof err === "object" &&
+      err !== null &&
+      "message" in err &&
+      typeof (err as { message?: string }).message === "string"
+    ) {
+      const msg = (err as { message: string }).message;
+      if (msg) return msg;
+    }
+    if (typeof err === "object" && err !== null) {
+      const nested = firstFieldError(err as FieldErrors<RecipeInput>);
+      if (nested) return nested;
+    }
+  }
+  return undefined;
+}
 
 interface RecipeFormProps {
   defaultValues?: Partial<Recipe>;
@@ -39,6 +71,7 @@ export function RecipeForm({
   isLoading,
   submitLabel = "Save Recipe",
 }: RecipeFormProps) {
+  const { currencyCode } = useFormatCurrency();
   const form = useForm<RecipeInput>({
     resolver: zodResolver(recipeSchema),
     defaultValues: {
@@ -98,7 +131,17 @@ export function RecipeForm({
   }
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+    <form
+      onSubmit={form.handleSubmit(onSubmit, (errors) => {
+        const detail = firstFieldError(errors);
+        toast.error(
+          detail
+            ? detail
+            : "Please fix the highlighted fields before submitting."
+        );
+      })}
+      className="space-y-6"
+    >
       <Card>
         <CardHeader>
           <CardTitle>Basic Info</CardTitle>
@@ -121,13 +164,16 @@ export function RecipeForm({
                 onValueChange={(v) => { if (v !== null) form.setValue("category", v); }}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select category" />
+                  <SelectValue placeholder="Select category">
+                    {(v: string | null) =>
+                      v ? formatDisplayLabel(v, "") : "Select category"}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {["breakfast", "lunch", "dinner", "snack", "dessert", "beverage"].map(
                     (cat) => (
                       <SelectItem key={cat} value={cat}>
-                        {cat.charAt(0).toUpperCase() + cat.slice(1)}
+                        {formatDisplayLabel(cat, "")}
                       </SelectItem>
                     )
                   )}
@@ -136,11 +182,20 @@ export function RecipeForm({
             </div>
             <div className="space-y-2">
               <Label>Prep Time (minutes)</Label>
-              <Input type="number" {...form.register("prepTime")} />
+              <Input
+                type="number"
+                {...form.register("prepTime", optionalNumberField)}
+              />
             </div>
             <div className="space-y-2">
               <Label>Cost</Label>
-              <Input type="number" {...form.register("cost")} />
+              <p className="text-xs text-muted-foreground">
+                Enter amount in {currencyCode}
+              </p>
+              <Input
+                type="number"
+                {...form.register("cost", optionalNumberField)}
+              />
             </div>
           </div>
           <div className="space-y-2">
@@ -173,7 +228,10 @@ export function RecipeForm({
                   <Label>{field.charAt(0).toUpperCase() + field.slice(1)}</Label>
                   <Input
                     type="number"
-                    {...form.register(`nutrition.${field}`)}
+                    {...form.register(
+                      `nutrition.${field}`,
+                      optionalNumberField
+                    )}
                     placeholder="0"
                   />
                 </div>

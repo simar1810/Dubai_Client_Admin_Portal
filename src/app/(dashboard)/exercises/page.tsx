@@ -23,6 +23,7 @@ import { DataTable, type Column } from "@/components/shared/data-table";
 import { SearchInput } from "@/components/shared/search-input";
 import { EmptyState } from "@/components/shared/empty-state";
 import { useExercises, useExerciseSearch } from "@/hooks/queries/use-exercises";
+import { formatDisplayLabel } from "@/lib/utils";
 import type { Exercise } from "@/types/models";
 
 const difficultyColors: Record<string, "default" | "secondary" | "destructive"> = {
@@ -59,18 +60,30 @@ export default function ExercisesPage() {
       header: "Name",
       cell: (row) => <span className="font-medium">{row.name}</span>,
     },
-    { header: "Body Part", accessorKey: "bodyPart" },
-    { header: "Target", accessorKey: "target" },
-    { header: "Equipment", accessorKey: "equipment" },
+    {
+      header: "Body Part",
+      cell: (row) => formatDisplayLabel(row.bodyPart, ""),
+    },
+    {
+      header: "Target",
+      cell: (row) => formatDisplayLabel(row.target, ""),
+    },
+    {
+      header: "Equipment",
+      cell: (row) => formatDisplayLabel(row.equipment, ""),
+    },
     {
       header: "Difficulty",
       cell: (row) => (
         <Badge variant={difficultyColors[row.difficulty] || "secondary"}>
-          {row.difficulty}
+          {formatDisplayLabel(row.difficulty, "")}
         </Badge>
       ),
     },
-    { header: "Category", accessorKey: "category" },
+    {
+      header: "Category",
+      cell: (row) => formatDisplayLabel(row.category, ""),
+    },
   ];
 
   return (
@@ -96,7 +109,7 @@ export default function ExercisesPage() {
             <SelectItem value="all">All Categories</SelectItem>
             {["strength", "cardio", "flexibility", "balance"].map((c) => (
               <SelectItem key={c} value={c}>
-                {c.charAt(0).toUpperCase() + c.slice(1)}
+                {formatDisplayLabel(c, "")}
               </SelectItem>
             ))}
           </SelectContent>
@@ -110,7 +123,7 @@ export default function ExercisesPage() {
             {["chest", "back", "shoulders", "arms", "legs", "core"].map(
               (bp) => (
                 <SelectItem key={bp} value={bp}>
-                  {bp.charAt(0).toUpperCase() + bp.slice(1)}
+                  {formatDisplayLabel(bp, "")}
                 </SelectItem>
               )
             )}
@@ -143,14 +156,19 @@ export default function ExercisesPage() {
               <CardHeader>
                 <CardTitle>{selected.name}</CardTitle>
                 <CardDescription>
-                  {selected.bodyPart} | {selected.target}
+                  {formatDisplayLabel(selected.bodyPart, "")} |{" "}
+                  {formatDisplayLabel(selected.target, "")}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex flex-wrap gap-2">
-                  <Badge>{selected.difficulty}</Badge>
-                  <Badge variant="outline">{selected.equipment}</Badge>
-                  <Badge variant="outline">{selected.category}</Badge>
+                  <Badge>{formatDisplayLabel(selected.difficulty, "")}</Badge>
+                  <Badge variant="outline">
+                    {formatDisplayLabel(selected.equipment, "")}
+                  </Badge>
+                  <Badge variant="outline">
+                    {formatDisplayLabel(selected.category, "")}
+                  </Badge>
                 </div>
                 {selected.description && (
                   <p className="text-sm">{selected.description}</p>
@@ -161,7 +179,7 @@ export default function ExercisesPage() {
                     <div className="flex flex-wrap gap-1">
                       {selected.secondaryMuscles.map((m) => (
                         <Badge key={m} variant="secondary" className="text-xs">
-                          {m}
+                          {formatDisplayLabel(m, "")}
                         </Badge>
                       ))}
                     </div>

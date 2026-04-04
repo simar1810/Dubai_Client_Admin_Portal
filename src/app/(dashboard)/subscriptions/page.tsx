@@ -19,7 +19,8 @@ import {
   useSubscriptions,
   useUpdateSubscription,
 } from "@/hooks/queries/use-subscriptions";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { useFormatCurrency } from "@/hooks/use-format-currency";
+import { formatDate, formatDisplayLabel } from "@/lib/utils";
 import type { Subscription, User, MealPlanTemplate } from "@/types/models";
 
 const statusColors: Record<string, string> = {
@@ -30,6 +31,7 @@ const statusColors: Record<string, string> = {
 };
 
 export default function SubscriptionsPage() {
+  const { formatMoney } = useFormatCurrency();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -86,12 +88,12 @@ export default function SubscriptionsPage() {
     },
     {
       header: "Amount",
-      cell: (row) => formatCurrency(row.amount),
+      cell: (row) => formatMoney(row.amount),
     },
     {
       header: "Type",
       cell: (row) => (
-        <Badge variant="outline">{row.type}</Badge>
+        <Badge variant="outline">{formatDisplayLabel(row.type, "")}</Badge>
       ),
     },
     {
@@ -103,13 +105,13 @@ export default function SubscriptionsPage() {
         >
           <SelectTrigger className="w-28 h-8">
             <Badge variant={statusColors[row.status] as "default" | "secondary"}>
-              {row.status}
+              {formatDisplayLabel(row.status, "")}
             </Badge>
           </SelectTrigger>
           <SelectContent>
             {["active", "past_due", "canceled", "expired"].map((s) => (
               <SelectItem key={s} value={s}>
-                {s.replace("_", " ")}
+                {formatDisplayLabel(s, "")}
               </SelectItem>
             ))}
           </SelectContent>

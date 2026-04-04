@@ -8,6 +8,7 @@ import { ArrowLeft } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { RecipeForm } from "@/components/recipes/recipe-form";
 import { useRecipe, useUpdateRecipe } from "@/hooks/queries/use-recipes";
+import { getApiErrorMessage } from "@/lib/api-client";
 import type { RecipeInput } from "@/lib/validations/recipe";
 
 export default function EditRecipePage({
@@ -26,7 +27,7 @@ export default function EditRecipePage({
       toast.success("Recipe updated successfully");
       router.push("/recipes");
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to update recipe");
+      toast.error(getApiErrorMessage(err));
     }
   }
 

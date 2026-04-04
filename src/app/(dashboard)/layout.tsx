@@ -1,6 +1,7 @@
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { Header } from "@/components/layout/header";
+import { TenantCurrencySync } from "@/components/tenant/tenant-currency-sync";
 
 export default function DashboardLayout({
   children,
@@ -11,6 +12,7 @@ export default function DashboardLayout({
     <SidebarProvider>
       <AppSidebar />
       <SidebarInset>
+        <TenantCurrencySync />
         <Header />
         <main className="flex-1 overflow-auto p-6">{children}</main>
       </SidebarInset>

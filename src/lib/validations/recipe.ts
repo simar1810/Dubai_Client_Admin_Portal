@@ -22,3 +22,26 @@ export const recipeSchema = z.object({
 });
 
 export type RecipeInput = z.infer<typeof recipeSchema>;
+
+export function validateRecipeImage(args: {
+  mode: "create" | "edit";
+  existingMediaUrls: string[] | undefined;
+  imageFile: File | null;
+}): { ok: true } | { ok: false; message: string } {
+  if (args.mode === "create") {
+    if (!args.imageFile) {
+      return { ok: false, message: "Recipe image is required" };
+    }
+    return { ok: true };
+  }
+  const hasExisting =
+    Array.isArray(args.existingMediaUrls) &&
+    args.existingMediaUrls.some((u) => typeof u === "string" && u.trim() !== "");
+  if (!hasExisting && !args.imageFile) {
+    return {
+      ok: false,
+      message: "Add a recipe image to save (existing recipes without an image must upload one)",
+    };
+  }
+  return { ok: true };
+}

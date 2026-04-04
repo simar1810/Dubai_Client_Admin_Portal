@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, UtensilsCrossed, Grid3X3, List } from "lucide-react";
+import { Plus, UtensilsCrossed, Grid3X3, List, ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -25,6 +26,7 @@ import {
   useDeleteRecipe,
   useUpdateRecipe,
 } from "@/hooks/queries/use-recipes";
+import { useTenantStore } from "@/stores/tenant-store";
 import { useFormatCurrency } from "@/hooks/use-format-currency";
 import { formatDisplayLabel } from "@/lib/utils";
 import type { Recipe } from "@/types/models";
@@ -32,6 +34,7 @@ import type { Recipe } from "@/types/models";
 export default function RecipesPage() {
   const { formatMoney } = useFormatCurrency();
   const router = useRouter();
+  const tenantId = useTenantStore((s) => s.tenantId);
   const [view, setView] = useState<"grid" | "table">("grid");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -74,6 +77,31 @@ export default function RecipesPage() {
   }
 
   const columns: Column<Recipe>[] = [
+    {
+      header: " ",
+      className: "w-14",
+      cell: (row) => {
+        const url = row.media?.[0]?.trim() ? row.media[0] : null;
+        return (
+          <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-md border bg-muted">
+            {url ? (
+              <Image
+                src={url}
+                alt=""
+                fill
+                className="object-cover"
+                unoptimized
+                sizes="40px"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center">
+                <ImageIcon className="h-4 w-4 text-muted-foreground opacity-60" />
+              </div>
+            )}
+          </div>
+        );
+      },
+    },
     {
       header: "Title",
       cell: (row) => <span className="font-medium">{row.title}</span>,
@@ -121,7 +149,11 @@ export default function RecipesPage() {
     <div className="space-y-6">
       <PageHeader
         title="Recipes"
-        description="Manage your recipe collection"
+        description={
+          tenantId
+            ? "From GET /api/v1/menu/list?type=recipes (X-Tenant-Id sent automatically)."
+            : "Set a tenant ID at login so requests include X-Tenant-Id."
+        }
         actions={
           <div className="flex gap-2">
             <div className="flex rounded-md border">
@@ -148,6 +180,14 @@ export default function RecipesPage() {
         }
       />
 
+      {!tenantId ? (
+        <EmptyState
+          icon={UtensilsCrossed}
+          title="Tenant ID required"
+          description="Enter your tenant Object ID on the login screen. Recipe list requests use the X-Tenant-Id header."
+        />
+      ) : (
+        <>
       <div className="flex flex-wrap items-center gap-4">
         <div className="w-64">
           <SearchInput
@@ -202,6 +242,8 @@ export default function RecipesPage() {
           data={filtered}
           onRowClick={(row) => router.push(`/recipes/${row._id}`)}
         />
+      )}
+        </>
       )}
 
       <ConfirmDialog

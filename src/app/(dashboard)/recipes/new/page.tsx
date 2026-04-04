@@ -14,9 +14,13 @@ export default function NewRecipePage() {
   const router = useRouter();
   const addRecipe = useAddRecipe();
 
-  async function handleSubmit(data: RecipeInput) {
+  async function handleSubmit(data: RecipeInput, imageFile: File | null) {
     try {
-      await addRecipe.mutateAsync(data);
+      if (!imageFile) {
+        toast.error("Recipe image is required");
+        return;
+      }
+      await addRecipe.mutateAsync({ recipe: data, image: imageFile });
       toast.success("Recipe created successfully");
       router.push("/recipes");
     } catch (err: unknown) {
@@ -31,7 +35,12 @@ export default function NewRecipePage() {
         Back to Recipes
       </Button>
       <PageHeader title="Add Recipe" description="Create a new recipe" />
-      <RecipeForm onSubmit={handleSubmit} isLoading={addRecipe.isPending} submitLabel="Create Recipe" />
+      <RecipeForm
+        mode="create"
+        onSubmit={handleSubmit}
+        isLoading={addRecipe.isPending}
+        submitLabel="Create Recipe"
+      />
     </div>
   );
 }

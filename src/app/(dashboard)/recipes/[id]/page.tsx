@@ -21,9 +21,13 @@ export default function EditRecipePage({
   const { data: recipe, isLoading } = useRecipe(id);
   const updateRecipe = useUpdateRecipe();
 
-  async function handleSubmit(data: RecipeInput) {
+  async function handleSubmit(data: RecipeInput, imageFile: File | null) {
     try {
-      await updateRecipe.mutateAsync({ menuId: id, ...data });
+      await updateRecipe.mutateAsync({
+        menuId: id,
+        ...data,
+        ...(imageFile ? { imageFile } : {}),
+      });
       toast.success("Recipe updated successfully");
       router.push("/recipes");
     } catch (err: unknown) {
@@ -47,6 +51,7 @@ export default function EditRecipePage({
       </Button>
       <PageHeader title="Edit Recipe" description={recipe.title} />
       <RecipeForm
+        mode="edit"
         defaultValues={recipe}
         onSubmit={handleSubmit}
         isLoading={updateRecipe.isPending}

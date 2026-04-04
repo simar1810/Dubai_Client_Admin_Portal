@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import Image from "next/image";
+import { useState, useEffect, useRef, type ChangeEvent } from "react";
 import {
   useForm,
   useFieldArray,
@@ -29,10 +30,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Copy, Loader2, Plus, Trash2, X } from "lucide-react";
+import { Copy, ImageIcon, Loader2, Plus, Trash2, X } from "lucide-react";
 import {
   mealPlanSchema,
   normalizePlanPricingForForm,
+  validatePlanCoverImage,
   type MealPlanFormValues,
   type MealPlanInput,
 } from "@/lib/validations/meal-plan";
@@ -98,21 +100,51 @@ function firstMealPlanErrorMessage(
 }
 
 interface PlanBuilderProps {
+  mode: "create" | "edit";
   defaultValues?: Partial<MealPlanTemplate>;
-  onSubmit: (data: MealPlanInput) => Promise<void>;
+  onSubmit: (data: MealPlanInput, imageFile: File | null) => Promise<void>;
   isLoading: boolean;
   submitLabel?: string;
 }
 
 export function PlanBuilder({
+  mode,
   defaultValues,
   onSubmit,
   isLoading,
   submitLabel = "Save Plan",
 }: PlanBuilderProps) {
   const [activeDay, setActiveDay] = useState("0");
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const previewRevokeRef = useRef<string | null>(null);
   const { data: recipes } = useRecipes();
   const { currencyCode } = useFormatCurrency();
+
+  useEffect(() => {
+    return () => {
+      if (previewRevokeRef.current) {
+        URL.revokeObjectURL(previewRevokeRef.current);
+      }
+    };
+  }, []);
+
+  function onCoverPicked(e: ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0];
+    if (previewRevokeRef.current) {
+      URL.revokeObjectURL(previewRevokeRef.current);
+      previewRevokeRef.current = null;
+    }
+    if (!f) {
+      setImageFile(null);
+      setPreviewUrl(null);
+      return;
+    }
+    setImageFile(f);
+    const url = URL.createObjectURL(f);
+    previewRevokeRef.current = url;
+    setPreviewUrl(url);
+  }
 
   const form = useForm<MealPlanFormValues, unknown, MealPlanInput>({
     resolver: zodResolver(mealPlanSchema),
@@ -144,9 +176,27 @@ export function PlanBuilder({
     toast.success("Replaced schedule with Monday–Sunday (one meal slot per day).");
   }
 
+  const existingCoverUrl = defaultValues?.coverImageUrl?.trim()
+    ? defaultValues.coverImageUrl
+    : undefined;
+  const displayCoverSrc = previewUrl ?? existingCoverUrl;
+
+  async function submitPlan(data: MealPlanInput) {
+    const check = validatePlanCoverImage({
+      mode,
+      existingCoverUrl,
+      imageFile,
+    });
+    if (!check.ok) {
+      toast.error(check.message);
+      return;
+    }
+    await onSubmit(data, imageFile);
+  }
+
   return (
     <form
-      onSubmit={form.handleSubmit(onSubmit, (errors) => {
+      onSubmit={form.handleSubmit(submitPlan, (errors) => {
         const msg = firstMealPlanErrorMessage(errors);
         toast.error(
           msg ?? "Please fix the highlighted fields before submitting."
@@ -154,6 +204,48 @@ export function PlanBuilder({
       })}
       className="space-y-6"
     >
+      <Card>
+        <CardHeader>
+          <CardTitle>Plan cover</CardTitle>
+          <CardDescription>
+            {mode === "create"
+              ? "Upload a cover image (required)."
+              : "Upload a new file to replace the cover, or keep the existing image."}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="plan-cover-image">
+              {mode === "create" ? "Cover image *" : "Cover image"}
+            </Label>
+            <Input
+              id="plan-cover-image"
+              type="file"
+              accept="image/*"
+              className="cursor-pointer"
+              onChange={onCoverPicked}
+            />
+          </div>
+          <div className="relative flex aspect-video w-full max-w-md items-center justify-center overflow-hidden rounded-lg border bg-muted">
+            {displayCoverSrc ? (
+              <Image
+                src={displayCoverSrc}
+                alt=""
+                fill
+                className="object-cover"
+                unoptimized
+                sizes="(max-width: 768px) 100vw, 448px"
+              />
+            ) : (
+              <div className="flex flex-col items-center gap-2 p-8 text-muted-foreground">
+                <ImageIcon className="h-10 w-10 opacity-50" />
+                <span className="text-sm">No cover yet</span>
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
       <Card>
         <CardHeader>
           <CardTitle>Plan Info</CardTitle>

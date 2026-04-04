@@ -133,3 +133,27 @@ export type MealPlanInput = z.infer<typeof mealPlanSchema>;
 export type MealPlanFormValues = z.input<typeof mealPlanSchema>;
 export type AssignPlanInput = z.infer<typeof assignPlanSchema>;
 export type BulkPricingInput = z.infer<typeof bulkPricingSchema>;
+
+export function validatePlanCoverImage(args: {
+  mode: "create" | "edit";
+  existingCoverUrl: string | undefined;
+  imageFile: File | null;
+}): { ok: true } | { ok: false; message: string } {
+  if (args.mode === "create") {
+    if (!args.imageFile) {
+      return { ok: false, message: "Plan cover image is required" };
+    }
+    return { ok: true };
+  }
+  const hasExisting =
+    typeof args.existingCoverUrl === "string" &&
+    args.existingCoverUrl.trim() !== "";
+  if (!hasExisting && !args.imageFile) {
+    return {
+      ok: false,
+      message:
+        "Add a plan cover image to save (plans without a cover must upload one)",
+    };
+  }
+  return { ok: true };
+}

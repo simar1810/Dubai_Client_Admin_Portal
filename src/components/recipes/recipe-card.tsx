@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import {
   Card,
   CardContent,
@@ -15,7 +16,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, Pencil, Trash2, Eye, EyeOff } from "lucide-react";
+import {
+  MoreHorizontal,
+  Pencil,
+  Trash2,
+  Eye,
+  EyeOff,
+  ImageIcon,
+} from "lucide-react";
 import { useFormatCurrency } from "@/hooks/use-format-currency";
 import { formatDisplayLabel } from "@/lib/utils";
 import type { Recipe } from "@/types/models";
@@ -35,8 +43,26 @@ export function RecipeCard({
 }: RecipeCardProps) {
   const { formatMoney } = useFormatCurrency();
 
+  const coverUrl = recipe.media?.[0]?.trim() ? recipe.media[0] : null;
+
   return (
-    <Card className="flex flex-col">
+    <Card className="flex flex-col overflow-hidden">
+      <div className="relative aspect-video w-full shrink-0 border-b bg-muted">
+        {coverUrl ? (
+          <Image
+            src={coverUrl}
+            alt=""
+            fill
+            className="object-cover"
+            unoptimized
+            sizes="(max-width: 768px) 100vw, 33vw"
+          />
+        ) : (
+          <div className="flex h-full min-h-[140px] items-center justify-center text-muted-foreground">
+            <ImageIcon className="h-10 w-10 opacity-40" />
+          </div>
+        )}
+      </div>
       <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0 pb-3">
         <div className="min-w-0 space-y-2">
           <CardTitle className="text-base leading-snug line-clamp-2">

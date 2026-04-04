@@ -14,9 +14,13 @@ export default function NewMealPlanPage() {
   const router = useRouter();
   const addPlan = useAddPlan();
 
-  async function handleSubmit(data: MealPlanInput) {
+  async function handleSubmit(data: MealPlanInput, imageFile: File | null) {
     try {
-      await addPlan.mutateAsync(data);
+      if (!imageFile) {
+        toast.error("Plan cover image is required");
+        return;
+      }
+      await addPlan.mutateAsync({ plan: data, image: imageFile });
       toast.success("Meal plan created successfully");
       router.push("/meal-plans");
     } catch (err: unknown) {
@@ -36,6 +40,7 @@ export default function NewMealPlanPage() {
       </Button>
       <PageHeader title="Create Meal Plan" description="Build a new meal plan template" />
       <PlanBuilder
+        mode="create"
         onSubmit={handleSubmit}
         isLoading={addPlan.isPending}
         submitLabel="Create Plan"

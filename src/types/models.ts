@@ -145,6 +145,8 @@ export interface MealPlanTemplate {
   title: string;
   goalType?: string;
   dietType?: string;
+  /** Cover image URL (set via multipart upload or returned from API). */
+  coverImageUrl?: string;
   structure: PlanStructure;
   pricing?: PlanPricing;
   createdAt: string;

@@ -1,6 +1,8 @@
 import axios, {
   AxiosError,
   isAxiosError,
+  type AxiosRequestHeaders,
+  type AxiosRequestTransformer,
   type InternalAxiosRequestConfig,
 } from "axios";
 import { useAuthStore } from "@/stores/auth-store";
@@ -93,6 +95,25 @@ apiClient.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+
+export const multipartAxiosConfig: Pick<
+  InternalAxiosRequestConfig,
+  "transformRequest"
+> = {
+  transformRequest: [
+    ((data: unknown, headers?: AxiosRequestHeaders) => {
+      if (typeof FormData !== "undefined" && data instanceof FormData) {
+        if (headers && typeof headers.delete === "function") {
+          headers.delete("Content-Type");
+        } else if (headers && typeof headers === "object") {
+          delete (headers as Record<string, unknown>)["Content-Type"];
+        }
+      }
+      return data;
+    }) as AxiosRequestTransformer,
+  ],
+};
 
 export async function api<T>(
   promise: Promise<{ data: ApiResponse<T> }>

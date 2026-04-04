@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import Image from "next/image";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useForm, useFieldArray, type FieldErrors } from "react-hook-form";
 import { toast } from "sonner";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -22,8 +23,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Loader2, Plus, X } from "lucide-react";
-import { recipeSchema, type RecipeInput } from "@/lib/validations/recipe";
+import { ImageIcon, Loader2, Plus, X } from "lucide-react";
+import {
+  recipeSchema,
+  validateRecipeImage,
+  type RecipeInput,
+} from "@/lib/validations/recipe";
 import { COMMON_ALLERGENS } from "@/lib/constants";
 import { useFormatCurrency } from "@/hooks/use-format-currency";
 import { formatDisplayLabel } from "@/lib/utils";
@@ -59,19 +64,49 @@ function firstFieldError(errors: FieldErrors<RecipeInput>): string | undefined {
 }
 
 interface RecipeFormProps {
+  mode: "create" | "edit";
   defaultValues?: Partial<Recipe>;
-  onSubmit: (data: RecipeInput) => Promise<void>;
+  onSubmit: (data: RecipeInput, imageFile: File | null) => Promise<void>;
   isLoading: boolean;
   submitLabel?: string;
 }
 
 export function RecipeForm({
+  mode,
   defaultValues,
   onSubmit,
   isLoading,
   submitLabel = "Save Recipe",
 }: RecipeFormProps) {
   const { currencyCode } = useFormatCurrency();
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const previewRevokeRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (previewRevokeRef.current) {
+        URL.revokeObjectURL(previewRevokeRef.current);
+      }
+    };
+  }, []);
+
+  function onImagePicked(e: ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0];
+    if (previewRevokeRef.current) {
+      URL.revokeObjectURL(previewRevokeRef.current);
+      previewRevokeRef.current = null;
+    }
+    if (!f) {
+      setImageFile(null);
+      setPreviewUrl(null);
+      return;
+    }
+    setImageFile(f);
+    const url = URL.createObjectURL(f);
+    previewRevokeRef.current = url;
+    setPreviewUrl(url);
+  }
   const form = useForm<RecipeInput>({
     resolver: zodResolver(recipeSchema),
     defaultValues: {
@@ -130,9 +165,27 @@ export function RecipeForm({
     );
   }
 
+  const existingImageUrl = defaultValues?.media?.[0]?.trim()
+    ? defaultValues.media[0]
+    : null;
+  const displayImageSrc = previewUrl ?? existingImageUrl;
+
+  async function submitRecipe(data: RecipeInput) {
+    const check = validateRecipeImage({
+      mode,
+      existingMediaUrls: defaultValues?.media,
+      imageFile,
+    });
+    if (!check.ok) {
+      toast.error(check.message);
+      return;
+    }
+    await onSubmit(data, imageFile);
+  }
+
   return (
     <form
-      onSubmit={form.handleSubmit(onSubmit, (errors) => {
+      onSubmit={form.handleSubmit(submitRecipe, (errors) => {
         const detail = firstFieldError(errors);
         toast.error(
           detail
@@ -142,6 +195,50 @@ export function RecipeForm({
       })}
       className="space-y-6"
     >
+      <Card>
+        <CardHeader>
+          <CardTitle>Recipe image</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="recipe-image">
+              {mode === "create" ? "Image *" : "Image"}
+            </Label>
+            <p className="text-xs text-muted-foreground">
+              {mode === "create"
+                ? "Upload a photo for this recipe (required)."
+                : "Upload a new file to replace the current image, or keep the existing one."}
+            </p>
+            <Input
+              id="recipe-image"
+              type="file"
+              accept="image/*"
+              className="cursor-pointer"
+              onChange={onImagePicked}
+            />
+          </div>
+          <div
+            className="relative flex aspect-video w-full max-w-md items-center justify-center overflow-hidden rounded-lg border bg-muted"
+          >
+            {displayImageSrc ? (
+              <Image
+                src={displayImageSrc}
+                alt=""
+                fill
+                className="object-cover"
+                unoptimized
+                sizes="(max-width: 768px) 100vw, 448px"
+              />
+            ) : (
+              <div className="flex flex-col items-center gap-2 p-8 text-muted-foreground">
+                <ImageIcon className="h-10 w-10 opacity-50" />
+                <span className="text-sm">No image yet</span>
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
       <Card>
         <CardHeader>
           <CardTitle>Basic Info</CardTitle>

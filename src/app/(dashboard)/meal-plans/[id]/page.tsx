@@ -21,9 +21,13 @@ export default function EditMealPlanPage({
   const { data: plan, isLoading } = useMealPlan(id);
   const updatePlan = useUpdatePlan();
 
-  async function handleSubmit(data: MealPlanInput) {
+  async function handleSubmit(data: MealPlanInput, imageFile: File | null) {
     try {
-      await updatePlan.mutateAsync({ planId: id, ...data });
+      await updatePlan.mutateAsync({
+        planId: id,
+        ...data,
+        ...(imageFile ? { imageFile } : {}),
+      });
       toast.success("Meal plan updated successfully");
       router.push("/meal-plans");
     } catch (err: unknown) {
@@ -51,6 +55,7 @@ export default function EditMealPlanPage({
       </Button>
       <PageHeader title="Edit Meal Plan" description={plan.title} />
       <PlanBuilder
+        mode="edit"
         defaultValues={plan}
         onSubmit={handleSubmit}
         isLoading={updatePlan.isPending}

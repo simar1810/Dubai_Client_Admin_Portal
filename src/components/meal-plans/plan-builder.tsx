@@ -58,6 +58,11 @@ const DAY_OF_WEEK_OPTIONS: { value: number; label: string }[] = [
 const defaultMeal = () =>
   ({ slot: "breakfast", recipeId: "", portion: 1 }) as const;
 
+function normalizeMealPortion(p: number | undefined): number {
+  if (p == null || !Number.isFinite(p)) return 1;
+  return Math.max(1, p);
+}
+
 function withStructureDefaults(
   structure: MealPlanTemplate["structure"] | undefined
 ): MealPlanFormValues["structure"] {
@@ -69,7 +74,7 @@ function withStructureDefaults(
       ...d,
       meals: d.meals.map((m) => ({
         ...m,
-        portion: m.portion ?? 1,
+        portion: normalizeMealPortion(m.portion),
       })),
     })),
   };
@@ -464,7 +469,7 @@ function scaledMealNutrition(n: Nutrition | undefined, portion: number): {
   fat?: number;
 } {
   const mult =
-    Number.isFinite(portion) && portion > 0 ? portion : 1;
+    Number.isFinite(portion) && portion >= 1 ? portion : 1;
   const scale = (v: number | undefined, round: "int" | "tenth") => {
     if (v == null || !Number.isFinite(v)) return undefined;
     const x = v * mult;
@@ -484,6 +489,16 @@ const optionalNumberFromInput = {
     if (v === "" || v === null || v === undefined) return undefined;
     const n = typeof v === "number" ? v : Number(v);
     return Number.isFinite(n) ? n : undefined;
+  },
+};
+
+/** Portion field: empty → undefined (schema default 1); any number clamps to ≥ 1. */
+const portionNumberFromInput = {
+  setValueAs: (v: unknown) => {
+    if (v === "" || v === null || v === undefined) return undefined;
+    const n = typeof v === "number" ? v : Number(v);
+    if (!Number.isFinite(n)) return undefined;
+    return Math.max(1, n);
   },
 };
 
@@ -515,11 +530,11 @@ function DayMeals({
     mealIndex: number,
     override?: number
   ): number {
-    if (override !== undefined && Number.isFinite(override) && override > 0) {
+    if (override !== undefined && Number.isFinite(override) && override >= 1) {
       return override;
     }
     const raw = getValues(`${mealPrefix(mealIndex)}.portion`);
-    if (typeof raw === "number" && Number.isFinite(raw) && raw > 0) {
+    if (typeof raw === "number" && Number.isFinite(raw) && raw >= 1) {
       return raw;
     }
     return 1;
@@ -554,7 +569,7 @@ function DayMeals({
           {meals.fields.map((mealField, mealIndex) => {
             const portionReg = register(
               `${mealPrefix(mealIndex)}.portion`,
-              optionalNumberFromInput
+              portionNumberFromInput
             );
             return (
             <div
@@ -631,6 +646,7 @@ function DayMeals({
                   <Label className="text-xs">Portion</Label>
                   <Input
                     type="number"
+                    min={1}
                     step="any"
                     {...portionReg}
                     onChange={(e: ChangeEvent<HTMLInputElement>) => {
@@ -646,7 +662,7 @@ function DayMeals({
                         rid,
                         num !== undefined &&
                           Number.isFinite(num) &&
-                          num > 0
+                          num >= 1
                           ? num
                           : undefined
                       );

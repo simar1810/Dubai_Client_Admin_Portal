@@ -56,10 +56,17 @@ export function normalizePlanPricingForForm(
   };
 }
 
+function coerceMealPortion(val: unknown): number {
+  if (val === "" || val === undefined || val === null) return 1;
+  const n = typeof val === "number" ? val : Number(val);
+  if (!Number.isFinite(n)) return 1;
+  return Math.max(1, n);
+}
+
 const mealInPlanSchema = z.object({
   slot: z.string().min(1),
   recipeId: z.string().min(1, "Select a recipe for each meal"),
-  portion: z.number().optional(),
+  portion: z.preprocess(coerceMealPortion, z.number().min(1)),
   calories: z.number().optional(),
   protein: z.number().optional(),
   carbs: z.number().optional(),

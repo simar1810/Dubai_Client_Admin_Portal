@@ -42,7 +42,7 @@ import { GOAL_TYPES, DIET_TYPES, MEAL_SLOTS, DURATION_OPTIONS } from "@/lib/cons
 import { useRecipes } from "@/hooks/queries/use-recipes";
 import { useFormatCurrency } from "@/hooks/use-format-currency";
 import { formatDisplayLabel } from "@/lib/utils";
-import type { MealPlanTemplate, Recipe } from "@/types/models";
+import type { MealPlanTemplate, Nutrition, Recipe } from "@/types/models";
 
 /** 1 = Monday … 7 = Sunday (matches backend meal-plan payloads). */
 const DAY_OF_WEEK_OPTIONS: { value: number; label: string }[] = [
@@ -202,7 +202,7 @@ export function PlanBuilder({
           msg ?? "Please fix the highlighted fields before submitting."
         );
       })}
-      className="space-y-6"
+      className="min-w-0 space-y-6"
     >
       <Card>
         <CardHeader>
@@ -226,7 +226,7 @@ export function PlanBuilder({
               onChange={onCoverPicked}
             />
           </div>
-          <div className="relative flex aspect-video w-full max-w-md items-center justify-center overflow-hidden rounded-lg border bg-muted">
+          <div className="relative h-40 w-full max-w-md overflow-hidden rounded-lg border bg-muted sm:h-44">
             {displayCoverSrc ? (
               <Image
                 src={displayCoverSrc}
@@ -237,8 +237,8 @@ export function PlanBuilder({
                 sizes="(max-width: 768px) 100vw, 448px"
               />
             ) : (
-              <div className="flex flex-col items-center gap-2 p-8 text-muted-foreground">
-                <ImageIcon className="h-10 w-10 opacity-50" />
+              <div className="flex h-full flex-col items-center justify-center gap-2 px-4 text-muted-foreground">
+                <ImageIcon className="h-8 w-8 opacity-50" />
                 <span className="text-sm">No cover yet</span>
               </div>
             )}
@@ -311,7 +311,7 @@ export function PlanBuilder({
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="min-w-0">
         <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-4">
           <div className="space-y-1.5 min-w-0">
             <CardTitle>Meal Structure</CardTitle>
@@ -336,84 +336,72 @@ export function PlanBuilder({
             </Button>
           </div>
         </CardHeader>
-        <CardContent>
-          <Tabs value={activeDay} onValueChange={setActiveDay}>
-            <TabsList className="flex-wrap h-auto">
-              {days.fields.map((_, index) => (
-                <TabsTrigger key={index} value={String(index)}>
-                  Day {index + 1}
-                </TabsTrigger>
-              ))}
-            </TabsList>
+        <CardContent className="flex min-h-0 min-w-0 flex-col">
+          <Tabs
+            value={activeDay}
+            onValueChange={setActiveDay}
+            className="flex min-h-0 min-w-0 w-full flex-col gap-0"
+          >
+            <div className="mb-4 w-full min-w-0 max-w-full shrink-0 overflow-x-auto overflow-y-hidden scroll-smooth rounded-lg border border-border/60 bg-muted/40 p-1.5 [-webkit-overflow-scrolling:touch]">
+              <TabsList className="inline-flex h-auto min-h-10 w-max max-w-none flex-nowrap items-center justify-start gap-1 bg-transparent p-0">
+                {days.fields.map((_, index) => (
+                  <TabsTrigger
+                    key={index}
+                    value={String(index)}
+                    className="shrink-0 grow-0 basis-auto px-3"
+                  >
+                    Day {index + 1}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </div>
             {days.fields.map((dayField, dayIndex) => (
-              <TabsContent key={dayField.id} value={String(dayIndex)}>
-                <div className="space-y-4">
-                  <div className="flex flex-wrap items-end justify-between gap-3">
-                    <div className="flex flex-wrap gap-3 items-end">
-                      <div className="space-y-1">
-                        <Label className="text-xs">Day label</Label>
-                        <Input
-                          {...form.register(`structure.days.${dayIndex}.label`)}
-                          placeholder="Day label"
-                          className="w-44"
-                        />
+              <TabsContent
+                key={dayField.id}
+                value={String(dayIndex)}
+                className="min-h-0 flex-none outline-none"
+              >
+                <div
+                  className="max-h-[min(72vh,40rem)] overflow-y-auto overscroll-contain pr-1 [-webkit-overflow-scrolling:touch]"
+                >
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap items-end justify-between gap-3">
+                      <div className="flex flex-wrap gap-3 items-end">
+                        <div className="space-y-1">
+                          <Label className="text-xs">Day label</Label>
+                          <Input
+                            {...form.register(
+                              `structure.days.${dayIndex}.label`
+                            )}
+                            placeholder="Day label"
+                            className="w-44"
+                          />
+                        </div>
                       </div>
-                      <div className="space-y-1">
-                        <Label className="text-xs">Day of week</Label>
-                        <Select
-                          value={
-                            form.watch(`structure.days.${dayIndex}.dayOfWeek`) != null
-                              ? String(form.watch(`structure.days.${dayIndex}.dayOfWeek`))
-                              : "none"
-                          }
-                          onValueChange={(v) => {
-                            if (v === "none") {
-                              form.setValue(`structure.days.${dayIndex}.dayOfWeek`, undefined);
-                            } else {
-                              form.setValue(
-                                `structure.days.${dayIndex}.dayOfWeek`,
-                                Number(v)
-                              );
-                            }
+                      {days.fields.length > 1 && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            days.remove(dayIndex);
+                            setActiveDay("0");
                           }}
                         >
-                          <SelectTrigger className="w-[180px]">
-                            <SelectValue placeholder="Not set" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="none">Not set</SelectItem>
-                            {DAY_OF_WEEK_OPTIONS.map((d) => (
-                              <SelectItem key={d.value} value={String(d.value)}>
-                                {d.value} — {d.label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
+                          <Trash2 className="mr-1 h-4 w-4" />
+                          Remove day
+                        </Button>
+                      )}
                     </div>
-                    {days.fields.length > 1 && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          days.remove(dayIndex);
-                          setActiveDay("0");
-                        }}
-                      >
-                        <Trash2 className="mr-1 h-4 w-4" />
-                        Remove day
-                      </Button>
-                    )}
+                    <DayMeals
+                      control={form.control}
+                      setValue={form.setValue}
+                      getValues={form.getValues}
+                      dayIndex={dayIndex}
+                      recipes={recipes ?? []}
+                      register={form.register}
+                    />
                   </div>
-                  <DayMeals
-                    control={form.control}
-                    setValue={form.setValue}
-                    getValues={form.getValues}
-                    dayIndex={dayIndex}
-                    recipes={recipes ?? []}
-                    register={form.register}
-                  />
                 </div>
               </TabsContent>
             ))}
@@ -468,6 +456,28 @@ export function PlanBuilder({
 
 const RECIPE_SELECT_PLACEHOLDER = "Select recipe";
 
+/** Per-serving recipe nutrition scaled by portion (displayed calories / macros). */
+function scaledMealNutrition(n: Nutrition | undefined, portion: number): {
+  calories?: number;
+  protein?: number;
+  carbs?: number;
+  fat?: number;
+} {
+  const mult =
+    Number.isFinite(portion) && portion > 0 ? portion : 1;
+  const scale = (v: number | undefined, round: "int" | "tenth") => {
+    if (v == null || !Number.isFinite(v)) return undefined;
+    const x = v * mult;
+    return round === "int" ? Math.round(x) : Math.round(x * 10) / 10;
+  };
+  return {
+    calories: scale(n?.calories, "int"),
+    protein: scale(n?.protein, "tenth"),
+    carbs: scale(n?.carbs, "tenth"),
+    fat: scale(n?.fat, "tenth"),
+  };
+}
+
 /** Map HTML number input values to finite numbers for Zod `z.number()`. */
 const optionalNumberFromInput = {
   setValueAs: (v: unknown) => {
@@ -501,30 +511,52 @@ function DayMeals({
     return `structure.days.${dayIndex}.meals.${mealIndex}` as const;
   }
 
-  function applyNutritionFromRecipe(mealIndex: number, recipeId: string) {
+  function effectivePortion(
+    mealIndex: number,
+    override?: number
+  ): number {
+    if (override !== undefined && Number.isFinite(override) && override > 0) {
+      return override;
+    }
+    const raw = getValues(`${mealPrefix(mealIndex)}.portion`);
+    if (typeof raw === "number" && Number.isFinite(raw) && raw > 0) {
+      return raw;
+    }
+    return 1;
+  }
+
+  /** Always applies recipe per-serving nutrition × portion so switching recipes or portion updates the row. */
+  function applyNutritionFromRecipe(
+    mealIndex: number,
+    recipeId: string,
+    portionOverride?: number
+  ) {
     const recipe = recipes.find((r) => r._id === recipeId);
-    const n = recipe?.nutrition;
-    if (!n) return;
     const p = mealPrefix(mealIndex);
-    if (getValues(`${p}.calories`) === undefined && n.calories != null) {
-      setValue(`${p}.calories`, n.calories);
+    const n = recipe?.nutrition;
+    const portion = effectivePortion(mealIndex, portionOverride);
+    const scaled = scaledMealNutrition(n, portion);
+
+    if (!recipe) {
+      return;
     }
-    if (getValues(`${p}.protein`) === undefined && n.protein != null) {
-      setValue(`${p}.protein`, n.protein);
-    }
-    if (getValues(`${p}.carbs`) === undefined && n.carbs != null) {
-      setValue(`${p}.carbs`, n.carbs);
-    }
-    if (getValues(`${p}.fat`) === undefined && n.fat != null) {
-      setValue(`${p}.fat`, n.fat);
-    }
+
+    setValue(`${p}.calories`, scaled.calories);
+    setValue(`${p}.protein`, scaled.protein);
+    setValue(`${p}.carbs`, scaled.carbs);
+    setValue(`${p}.fat`, scaled.fat);
   }
 
   return (
     <div className="space-y-3">
       <div className="overflow-x-auto pb-1 -mx-1 px-1">
         <div className="space-y-3 min-w-[min(100%,520px)]">
-          {meals.fields.map((mealField, mealIndex) => (
+          {meals.fields.map((mealField, mealIndex) => {
+            const portionReg = register(
+              `${mealPrefix(mealIndex)}.portion`,
+              optionalNumberFromInput
+            );
+            return (
             <div
               key={mealField.id}
               className="rounded-md border p-3 space-y-3 bg-muted/20"
@@ -595,15 +627,30 @@ function DayMeals({
                     )}
                   />
                 </div>
-                <div className="space-y-1 w-20 shrink-0">
+                <div className="space-y-1 w-24 shrink-0">
                   <Label className="text-xs">Portion</Label>
                   <Input
                     type="number"
                     step="any"
-                    {...register(
-                      `${mealPrefix(mealIndex)}.portion`,
-                      optionalNumberFromInput
-                    )}
+                    {...portionReg}
+                    onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                      portionReg.onChange(e);
+                      const rid = getValues(
+                        `${mealPrefix(mealIndex)}.recipeId`
+                      );
+                      if (!rid) return;
+                      const raw = e.target.value;
+                      const num = raw === "" ? undefined : Number(raw);
+                      applyNutritionFromRecipe(
+                        mealIndex,
+                        rid,
+                        num !== undefined &&
+                          Number.isFinite(num) &&
+                          num > 0
+                          ? num
+                          : undefined
+                      );
+                    }}
                     placeholder="1"
                   />
                 </div>
@@ -687,7 +734,8 @@ function DayMeals({
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       </div>
       <Button

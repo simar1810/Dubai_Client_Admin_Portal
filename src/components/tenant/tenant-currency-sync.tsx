@@ -9,10 +9,10 @@ import {
   ISO_4217_CURRENCY_CODE_SET,
 } from "@/lib/currency-codes";
 
-/** Fetches tenant profile and syncs ISO currency code into the tenant store. */
+/** Fetches tenant profile and syncs display name, brand, and currency into the tenant store. */
 export function TenantCurrencySync() {
   const tenantId = useTenantStore((s) => s.tenantId);
-  const setTenantCurrency = useTenantStore((s) => s.setTenantCurrency);
+  const setTenant = useTenantStore((s) => s.setTenant);
   const accessToken = useAuthStore((s) => s.accessToken);
 
   const { data } = useTenantProfile(tenantId, Boolean(accessToken));
@@ -20,12 +20,15 @@ export function TenantCurrencySync() {
   useEffect(() => {
     if (!data) return;
     const raw = data.currency;
-    if (raw && ISO_4217_CURRENCY_CODE_SET.has(raw)) {
-      setTenantCurrency(raw);
-    } else {
-      setTenantCurrency(DEFAULT_DISPLAY_CURRENCY);
+    const currency =
+      raw && ISO_4217_CURRENCY_CODE_SET.has(raw)
+        ? raw
+        : DEFAULT_DISPLAY_CURRENCY;
+    setTenant(data._id, data.name, currency, data.brand ?? null);
+    if (typeof document !== "undefined") {
+      document.title = `${data.name} · Admin`;
     }
-  }, [data, setTenantCurrency]);
+  }, [data, setTenant]);
 
   return null;
 }

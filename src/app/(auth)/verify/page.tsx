@@ -16,27 +16,26 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { ArrowLeft, Loader2, UtensilsCrossed } from "lucide-react";
-import apiClient from "@/lib/api-client";
+import apiClient, { getApiErrorMessage } from "@/lib/api-client";
 import { useAuthStore } from "@/stores/auth-store";
 import { useTenantStore } from "@/stores/tenant-store";
 import { verifyOtpSchema, type VerifyOtpInput } from "@/lib/validations/auth";
 import type { ApiResponse, OtpVerifyResponse } from "@/types/api";
+import { DEFAULT_COUNTRY_DIAL_CODE } from "@/lib/country-codes";
 
 function VerifyForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const login = useAuthStore((s) => s.login);
-  const { tenantId } = useTenantStore();
+  const setTenant = useTenantStore((s) => s.setTenant);
   const [loading, setLoading] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0);
 
-  const method = searchParams.get("method") || "phone";
   const phone = searchParams.get("phone") || "";
-  const countryCode = searchParams.get("countryCode") || "+91";
-  const email = searchParams.get("email") || "";
+  const countryCode =
+    searchParams.get("countryCode") || DEFAULT_COUNTRY_DIAL_CODE;
 
-  const displayTarget =
-    method === "phone" ? `${countryCode} ${phone}` : email;
+  const displayTarget = `${countryCode} ${phone}`;
 
   const form = useForm<VerifyOtpInput>({
     resolver: zodResolver(verifyOtpSchema),
@@ -50,42 +49,28 @@ function VerifyForm() {
   }, [resendCooldown]);
 
   const handleResend = useCallback(async () => {
-    if (resendCooldown > 0) return;
+    if (resendCooldown > 0 || !phone) return;
     try {
-      if (method === "phone") {
-        await apiClient.post(
-          "/api/v1/auth/otp",
-          { phone, countryCode, tenantId },
-          { headers: { "X-Tenant-Id": tenantId } }
-        );
-      } else {
-        await apiClient.post(
-          "/api/v1/auth/email",
-          { email, tenantId },
-          { headers: { "X-Tenant-Id": tenantId } }
-        );
-      }
+      await apiClient.post("/api/v1/auth/admin/otp", { phone, countryCode });
       setResendCooldown(60);
       toast.success("OTP resent successfully");
-    } catch {
-      toast.error("Failed to resend OTP");
+    } catch (err) {
+      toast.error(getApiErrorMessage(err));
     }
-  }, [method, phone, countryCode, email, tenantId, resendCooldown]);
+  }, [phone, countryCode, resendCooldown]);
 
   async function onSubmit(data: VerifyOtpInput) {
+    if (!phone) {
+      toast.error("Missing phone number. Start again from login.");
+      router.push("/login");
+      return;
+    }
+
     setLoading(true);
     try {
-      const endpoint =
-        method === "phone" ? "/api/v1/auth/otp" : "/api/v1/auth/email";
-      const body =
-        method === "phone"
-          ? { phone, countryCode, otp: data.otp, tenantId }
-          : { email, otp: data.otp, tenantId };
-
       const response = await apiClient.put<ApiResponse<OtpVerifyResponse>>(
-        endpoint,
-        body,
-        { headers: { "X-Tenant-Id": tenantId } }
+        "/api/v1/auth/admin/otp",
+        { phone, countryCode, otp: data.otp }
       );
 
       const result = response.data.data;
@@ -100,18 +85,23 @@ function VerifyForm() {
         return;
       }
 
-      if (result.user.type !== "staff") {
+      const tid = result.tenantId ?? result.user.tenantId;
+      if (!tid) {
+        toast.error("Missing tenant. Contact your administrator.");
+        return;
+      }
+
+      if (result.user.type !== "staff" && result.user.type !== "admin") {
         toast.error("Unauthorized: Admin access required");
         return;
       }
 
+      setTenant(tid, "");
       login(result.accessToken, result.refreshToken, result.user);
       toast.success("Welcome back!");
       router.push("/");
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : "Verification failed";
-      toast.error(message);
+      toast.error(getApiErrorMessage(err));
     } finally {
       setLoading(false);
     }

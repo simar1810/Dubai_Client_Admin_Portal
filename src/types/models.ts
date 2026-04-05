@@ -42,7 +42,7 @@ export interface User {
   email?: string;
   name?: string;
   roles: Role[] | string[];
-  type: "customer" | "staff";
+  type: "customer" | "staff" | "admin";
   status: "active" | "blocked";
   lastLoginAt?: string;
   fcmToken?: string;

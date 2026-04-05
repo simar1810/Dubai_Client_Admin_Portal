@@ -37,4 +37,5 @@ export interface OtpVerifyResponse {
   refreshToken?: string;
   user?: User;
   registrationToken?: string;
+  tenantId?: string;
 }

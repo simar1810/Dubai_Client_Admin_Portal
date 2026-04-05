@@ -20,9 +20,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Loader2 } from "lucide-react";
+import { CountryDialCombobox } from "@/components/ui/country-dial-combobox";
 import { useAddClient } from "@/hooks/queries/use-clients";
 import { addClientSchema, type AddClientInput } from "@/lib/validations/client";
-import { COUNTRY_CODES } from "@/lib/constants";
+import { DEFAULT_COUNTRY_DIAL_CODE } from "@/lib/country-codes";
 
 interface AddClientDialogProps {
   open: boolean;
@@ -34,7 +35,7 @@ export function AddClientDialog({ open, onOpenChange }: AddClientDialogProps) {
   const form = useForm<AddClientInput>({
     resolver: zodResolver(addClientSchema),
     defaultValues: {
-      countryCode: "+91",
+      countryCode: DEFAULT_COUNTRY_DIAL_CODE,
       phone: "",
       name: "",
       email: "",
@@ -62,22 +63,12 @@ export function AddClientDialog({ open, onOpenChange }: AddClientDialogProps) {
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <div className="grid grid-cols-3 gap-2">
             <div className="space-y-2">
-              <Label>Code</Label>
-              <Select
+              <Label htmlFor="add-client-country-dial">Code</Label>
+              <CountryDialCombobox
+                id="add-client-country-dial"
                 value={form.watch("countryCode")}
-                onValueChange={(v) => { if (v !== null) form.setValue("countryCode", v); }}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {COUNTRY_CODES.map((cc) => (
-                    <SelectItem key={cc.code} value={cc.code}>
-                      {cc.code}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                onValueChange={(v) => form.setValue("countryCode", v)}
+              />
             </div>
             <div className="col-span-2 space-y-2">
               <Label>Phone</Label>

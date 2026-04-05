@@ -8,12 +8,9 @@ import {
   UtensilsCrossed,
   CalendarDays,
   CreditCard,
-  Dumbbell,
-  Activity,
   Bell,
   FileText,
   BarChart3,
-  Settings,
   Shield,
 } from "lucide-react";
 import {
@@ -27,6 +24,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import { useTenantStore } from "@/stores/tenant-store";
 import { NavUser } from "./nav-user";
 
 const navGroups = [
@@ -70,6 +68,10 @@ const navGroups = [
 
 export function AppSidebar() {
   const pathname = usePathname();
+  const tenantName = useTenantStore((s) => s.tenantName);
+  const tenantBrand = useTenantStore((s) => s.tenantBrand);
+
+  const displayName = tenantName?.trim() || "NutriChef";
 
   function isActive(href: string) {
     if (href === "/") return pathname === "/";
@@ -79,9 +81,16 @@ export function AppSidebar() {
   return (
     <Sidebar>
       <SidebarHeader className="border-b px-6 py-4">
-        <Link href="/" className="flex items-center gap-2 font-semibold">
-          <UtensilsCrossed className="h-5 w-5" />
-          <span>NutriChef</span>
+        <Link href="/" className="flex flex-col gap-0.5">
+          <span className="flex items-center gap-2 font-semibold">
+            <UtensilsCrossed className="h-5 w-5 shrink-0" />
+            <span className="truncate">{displayName}</span>
+          </span>
+          {tenantBrand ? (
+            <span className="pl-7 text-xs text-muted-foreground">
+              Powered by {tenantBrand}
+            </span>
+          ) : null}
         </Link>
       </SidebarHeader>
       <SidebarContent>

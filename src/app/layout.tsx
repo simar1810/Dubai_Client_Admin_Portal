@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "NutriChef Admin",
-  description: "NutriChef Tenant Admin Portal",
+  title: "Admin",
+  description: "Tenant Admin Portal",
 };
 
 export default function RootLayout({

@@ -12,7 +12,9 @@ export default function NotFound() {
       <p className="text-sm text-muted-foreground">
         The page you are looking for does not exist.
       </p>
-      <Button render={<Link href="/" />}>Go to Dashboard</Button>
+      <Button nativeButton={false} render={<Link href="/" />}>
+        Go to Dashboard
+      </Button>
     </div>
   );
 }

@@ -48,7 +48,12 @@ export function ActivityFeed() {
           <CardTitle>Recent Activity</CardTitle>
           <CardDescription>Latest logs and actions</CardDescription>
         </div>
-        <Button variant="ghost" size="sm" render={<Link href="/logs" />}>
+        <Button
+          variant="ghost"
+          size="sm"
+          nativeButton={false}
+          render={<Link href="/logs" />}
+        >
           View all
           <ArrowRight className="ml-1 h-4 w-4" />
         </Button>

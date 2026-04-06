@@ -88,7 +88,7 @@ export function AppSidebar() {
           </span>
           {tenantBrand ? (
             <span className="pl-7 text-xs text-muted-foreground">
-              Powered by {tenantBrand}
+              Powered by WellnessZ
             </span>
           ) : null}
         </Link>

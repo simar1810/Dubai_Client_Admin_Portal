@@ -58,7 +58,7 @@ export default function LoginPage() {
         <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-lg bg-primary text-primary-foreground">
           <UtensilsCrossed className="h-6 w-6" />
         </div>
-        <CardTitle className="text-2xl">NutriChef Admin</CardTitle>
+        <CardTitle className="text-2xl">Admin</CardTitle>
         <CardDescription>Sign in to manage your tenant</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">

@@ -58,12 +58,12 @@ const navGroups = [
       { title: "Reports", href: "/reports", icon: BarChart3 },
     ],
   },
-  {
-    label: "Configuration",
-    items: [
-      { title: "Roles", href: "/settings/roles", icon: Shield },
-    ],
-  },
+  // {
+  //   label: "Configuration",
+  //   items: [
+  //     { title: "Roles", href: "/settings/roles", icon: Shield },
+  //   ],
+  // },
 ];
 
 export function AppSidebar() {
